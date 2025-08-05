@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Tech - Placas Base</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">Global Tech</div>
+            <ul class="nav-links">
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="../index.html#productos">Productos</a></li>
+                <li><a href="../index.html#vender">Vender</a></li>
+                <li><a href="../index.html#soporte">Soporte</a></li>
+                <li><a href="../index.html#carrito">Carrito</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="categoria-header">
+            <h1>Placas Base</h1>
+            <p>Encuentra las mejores placas base para tu PC</p>
+        </section>
+
+        <section class="productos-categoria">
+            <div class="filtros">
+                <h3>Filtrar por:</h3>
+                <div class="filtro-grupo">
+                    <label>Precio:</label>
+                    <select id="filtroPrecio">
+                        <option value="todos">Todos los precios</option>
+                        <option value="0-200">$0 - $200</option>
+                        <option value="201-400">$201 - $400</option>
+                        <option value="401+">$401+</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Marca:</label>
+                    <select id="filtroMarca">
+                        <option value="todos">Todas las marcas</option>
+                        <option value="asus">ASUS</option>
+                        <option value="msi">MSI</option>
+                        <option value="gigabyte">Gigabyte</option>
+                        <option value="asrock">ASRock</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Ordenar por:</label>
+                    <select id="ordenar">
+                        <option value="relevancia">Relevancia</option>
+                        <option value="precio-asc">Precio: Menor a Mayor</option>
+                        <option value="precio-desc">Precio: Mayor a Menor</option>
+                        <option value="nombre">Nombre</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="productos-grid" id="productos-container">
+                <!-- Los productos se cargarán dinámicamente -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-info">
+                <p>&copy; 2024 Global Tech. Todos los derechos reservados.</p>
+                <p class="website-url">www.globaltech.com</p>
+            </div>
+            <div class="social-links">
+                <a href="https://facebook.com/globaltech" target="_blank" class="social-icon">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://instagram.com/globaltech" target="_blank" class="social-icon">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="https://twitter.com/globaltech" target="_blank" class="social-icon">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="https://linkedin.com/company/globaltech" target="_blank" class="social-icon">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                <a href="https://youtube.com/globaltech" target="_blank" class="social-icon">
+                    <i class="fab fa-youtube"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cargar productos de placas base
+            const productos = productosData.boards;
+            mostrarProductosCategoria(productos);
+
+            // Event listeners para filtros
+            document.getElementById('filtroPrecio').addEventListener('change', aplicarFiltros);
+            document.getElementById('filtroMarca').addEventListener('change', aplicarFiltros);
+            document.getElementById('ordenar').addEventListener('change', aplicarFiltros);
+        });
+
+        function mostrarProductosCategoria(productos) {
+            const contenedor = document.getElementById('productos-container');
+            contenedor.innerHTML = '';
+
+            productos.forEach((producto, index) => {
+                const productoElement = document.createElement('div');
+                productoElement.className = 'producto-card';
+                productoElement.style.animation = `fadeIn 0.5s ease-out ${index * 0.1}s`;
+                productoElement.innerHTML = `
+                    <img src="${producto.imagen}" alt="${producto.nombre}">
+                    <h3>${producto.nombre}</h3>
+                    <p>${producto.descripcion}</p>
+                    <p class="precio">$${producto.precio}</p>
+                    <button onclick="agregarAlCarrito(${producto.id})">Agregar al Carrito</button>
+                `;
+                contenedor.appendChild(productoElement);
+            });
+        }
+
+        function aplicarFiltros() {
+            let productos = productosData.boards;
+            const filtroPrecio = document.getElementById('filtroPrecio').value;
+            const filtroMarca = document.getElementById('filtroMarca').value;
+            const ordenar = document.getElementById('ordenar').value;
+
+            // Aplicar filtro de precio
+            if (filtroPrecio !== 'todos') {
+                const [min, max] = filtroPrecio.split('-').map(num => num.replace('+', '9999'));
+                productos = productos.filter(p => p.precio >= min && p.precio <= max);
+            }
+
+            // Aplicar filtro de marca
+            if (filtroMarca !== 'todos') {
+                productos = productos.filter(p => p.nombre.toLowerCase().includes(filtroMarca.toLowerCase()));
+            }
+
+            // Aplicar ordenamiento
+            switch (ordenar) {
+                case 'precio-asc':
+                    productos.sort((a, b) => a.precio - b.precio);
+                    break;
+                case 'precio-desc':
+                    productos.sort((a, b) => b.precio - a.precio);
+                    break;
+                case 'nombre':
+                    productos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+                    break;
+            }
+
+            mostrarProductosCategoria(productos);
+        }
+    </script>
+</body>
+</html> 
